@@ -33,7 +33,7 @@ function decodeJwt(token: string): JwtPayload | null {
 // Middleware
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Read the access token cookie set by the backend
