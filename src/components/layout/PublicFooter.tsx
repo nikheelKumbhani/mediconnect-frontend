@@ -21,7 +21,7 @@ export function PublicFooter() {
           >
             <div className="size-10 overflow-hidden flex justify-center items-center">
               {/* <Stethoscope className="h-4 w-4 text-white" aria-hidden /> */}
-              <Image src={logo} alt="Logo" height={80} width={80}  />
+              <Image src={logo} alt="Logo" height={80} width={80} loading="eager" />
             </div>
             MediConnect
           </Link>

@@ -357,7 +357,7 @@ export function PublicNavbar() {
           >
             <div className="flex items-center justify-center rounded-lg ">
               {/* <Stethoscope className="h-4 w-4 text-white" aria-hidden="true" /> */}
-              <Image src={logo} alt="Logo" width={80} height={80} />
+              <Image src={logo} alt="Logo" width={80} height={80} loading="eager" />
             </div>
             {/* <span className="text-lg  text-to-[#04586d66] from-blue-800 ">MediConnect</span> */}
           </Link>
