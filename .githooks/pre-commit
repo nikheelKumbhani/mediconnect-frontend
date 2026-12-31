@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+# 1. Block real .env files (allow .env.example)
+BAD_ENV=$(git diff --cached --name-only | grep -E '(^|/)\.env(\..+)?$' | grep -vE '\.env\.example$' || true)
+if [ -n "$BAD_ENV" ]; then
+  echo "❌ Commit blocked: real .env file staged:"
+  echo "$BAD_ENV"
+  exit 1
+fi
+
+# 2. Block obvious secret patterns in staged additions (skip .githooks itself)
+if git diff --cached -U0 -- . ':(exclude).githooks' | grep -E '^\+' | grep -vE '^\+\+\+' | grep -qE 'AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'; then
+  echo "❌ Commit blocked: possible secret or private key detected!"
+  exit 1
+fi
