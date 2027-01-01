@@ -1,7 +1,7 @@
-# Default owner (replace @nikheelk with @org/team when you have a team)
-*                         @nikheelk
+# Default owner (replace @nikheelKumbhani with @org/team when you have a team)
+*                         @nikheelKumbhani
 
 # Sensitive paths
-/src/app/auth/            @nikheelk
-/src/proxy.ts             @nikheelk
-/.github/workflows/       @nikheelk
+/src/app/auth/            @nikheelKumbhani
+/src/proxy.ts             @nikheelKumbhani
+/.github/workflows/       @nikheelKumbhani

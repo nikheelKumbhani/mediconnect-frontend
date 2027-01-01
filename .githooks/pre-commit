@@ -1,7 +1,15 @@
 #!/bin/sh
 set -e
 
-# 1. Block real .env files (allow .env.example)
+# 1. Block direct commits on main (allow merges)
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+if [ "$BRANCH" = "main" ] && [ ! -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+  echo "❌ Commit blocked: do not commit directly on 'main'."
+  echo "Create a branch first: git checkout -b feat/short-name"
+  exit 1
+fi
+
+# 2. Block real .env files (allow .env.example)
 BAD_ENV=$(git diff --cached --name-only | grep -E '(^|/)\.env(\..+)?$' | grep -vE '\.env\.example$' || true)
 if [ -n "$BAD_ENV" ]; then
   echo "❌ Commit blocked: real .env file staged:"
@@ -9,8 +17,15 @@ if [ -n "$BAD_ENV" ]; then
   exit 1
 fi
 
-# 2. Block obvious secret patterns in staged additions (skip .githooks itself)
-if git diff --cached -U0 -- . ':(exclude).githooks' | grep -E '^\+' | grep -vE '^\+\+\+' | grep -qE 'AKIA[0-9A-Z]{16}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'; then
-  echo "❌ Commit blocked: possible secret or private key detected!"
+# 3. Block obvious secret/token patterns in staged additions (skip .githooks itself)
+if git diff --cached -U0 -- . ':(exclude).githooks' | grep -E '^\+' | grep -vE '^\+\+\+' | grep -qE 'AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'; then
+  echo "❌ Commit blocked: possible secret, GitHub token, or private key detected!"
   exit 1
+fi
+
+# 4. Run TypeScript check when .ts/.tsx or tsconfig.json files are staged
+TS_CHANGED=$(git diff --cached --name-only -- '*.ts' '*.tsx' 'tsconfig.json' || true)
+if [ -n "$TS_CHANGED" ]; then
+  echo "🔎 Running TypeScript check..."
+  npx tsc --noEmit
 fi
